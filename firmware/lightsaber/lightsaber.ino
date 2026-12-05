@@ -1,9 +1,14 @@
 #include <FastLED.h>
 
+#ifndef POWER_MA
+#define POWER_MA 400
+#endif
+
 constexpr uint8_t LED_PIN = 6;
 constexpr uint8_t BUTTON_PIN = 2;
 constexpr uint16_t NUM_LEDS = 144;
-constexpr uint16_t MAX_MA = 2500;
+constexpr uint16_t MAX_MA = POWER_MA;
+constexpr uint16_t STEP = 3;
 constexpr unsigned long LONG_PRESS_MS = 600;
 constexpr unsigned long DEBOUNCE_MS = 30;
 
@@ -44,9 +49,9 @@ void loop() {
 
   const uint16_t target = bladeOn ? NUM_LEDS : 0;
   if (length < target) {
-    length = (length + 4 < target) ? length + 4 : target;
+    length = (length + STEP < target) ? length + STEP : target;
   } else if (length > target) {
-    length = (length > 4) ? length - 4 : 0;
+    length = (length > STEP) ? length - STEP : 0;
   }
 
   fill_solid(leds, NUM_LEDS, CRGB::Black);

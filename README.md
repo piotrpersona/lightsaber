@@ -10,6 +10,7 @@ Miecz świetlny: Arduino Nano, dwie taśmy WS2812B 144 LED/m plecami do siebie, 
 | `docs/assembly.html` | Instrukcja montażu krok po kroku ze schematami. |
 | `docs/parts.md` | Lista części. `[x]` mam, `[ ]` do kupienia. |
 | `Makefile` | `make build` i `make upload` przez `arduino-cli`. |
+| `firmware/striptest/` | Test dwóch połączonych pasków (288 diod): ostrze wysuwa się od obu końców. `make test COLOR=Red`. |
 
 ## Piny
 
@@ -22,16 +23,18 @@ Miecz świetlny: Arduino Nano, dwie taśmy WS2812B 144 LED/m plecami do siebie, 
 
 ```sh
 make build
-make upload PORT=/dev/cu.usbserial-XXXX
+make upload
+make upload POWER_MA=2500
+make test COLOR=Green
 ```
 
-Płytka: Arduino Nano, procesor ATmega328P (Old Bootloader). Wymaga biblioteki FastLED.
+Płytka: Arduino Nano, procesor ATmega328P (nowy bootloader). Wymaga biblioteki FastLED.
 
 ## Bezpieczeństwo
 
 - Kabel USB wpinaj tylko przy wyłączniku głównym w pozycji OFF.
 - Ogniwo 18650 nie ma zabezpieczenia. Ładuj je w zewnętrznej ładowarce.
-- `MAX_MA` w kodzie ogranicza prąd taśm. Domyślnie 2500 mA, bo tyle wytrzyma złącze JST SM.
+- `POWER_MA` ogranicza prąd taśm. Domyślnie 400 mA (USB). Na baterii użyj 2500 mA, bo tyle wytrzyma złącze JST SM.
 
 ## Materiały
 
