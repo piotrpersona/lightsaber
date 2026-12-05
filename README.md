@@ -1,1 +1,38 @@
 # lightsaber
+
+Miecz świetlny: Arduino Nano, dwie taśmy WS2812B 144 LED/m plecami do siebie, rura poliwęglanowa 25/21 mm i mosiężna rękojeść z hydrauliki 1".
+
+## Zawartość
+
+| Ścieżka | Co to jest |
+| --- | --- |
+| `firmware/lightsaber/lightsaber.ino` | Kod na Nano (FastLED). Klik zapala i gasi, przytrzymanie 0,6 s zmienia kolor. |
+| `docs/assembly.html` | Instrukcja montażu krok po kroku ze schematami. |
+| `docs/parts.md` | Lista części. `[x]` mam, `[ ]` do kupienia. |
+| `Makefile` | `make build` i `make upload` przez `arduino-cli`. |
+
+## Piny
+
+| Pin Nano | Do czego |
+| --- | --- |
+| D6 | taśmy WS2812B, przez rezystor 330 Ω |
+| D2 | przycisk do GND (`INPUT_PULLUP`) |
+
+## Uruchomienie
+
+```sh
+make build
+make upload PORT=/dev/cu.usbserial-XXXX
+```
+
+Płytka: Arduino Nano, procesor ATmega328P (Old Bootloader). Wymaga biblioteki FastLED.
+
+## Bezpieczeństwo
+
+- Kabel USB wpinaj tylko przy wyłączniku głównym w pozycji OFF.
+- Ogniwo 18650 nie ma zabezpieczenia. Ładuj je w zewnętrznej ładowarce.
+- `MAX_MA` w kodzie ogranicza prąd taśm. Domyślnie 2500 mA, bo tyle wytrzyma złącze JST SM.
+
+## Materiały
+
+- Tutorial: https://www.youtube.com/watch?v=ZKYb_dgEIXs

@@ -1,0 +1,56 @@
+#include <FastLED.h>
+
+constexpr uint8_t LED_PIN = 6;
+constexpr uint8_t BUTTON_PIN = 2;
+constexpr uint16_t NUM_LEDS = 144;
+constexpr uint16_t MAX_MA = 2500;
+constexpr unsigned long LONG_PRESS_MS = 600;
+constexpr unsigned long DEBOUNCE_MS = 30;
+
+CRGB leds[NUM_LEDS];
+const CRGB colors[] = {CRGB::Blue, CRGB::Green, CRGB::Red, CRGB::Purple, CRGB::Cyan};
+const uint8_t colorCount = sizeof(colors) / sizeof(colors[0]);
+
+uint8_t colorIndex = 0;
+bool bladeOn = false;
+uint16_t length = 0;
+bool wasPressed = false;
+bool longHandled = false;
+unsigned long pressedAt = 0;
+
+void setup() {
+  FastLED.addLeds<WS2812B, LED_PIN, GRB>(leds, NUM_LEDS);
+  FastLED.setMaxPowerInVoltsAndMilliamps(5, MAX_MA);
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+  FastLED.clear(true);
+}
+
+void loop() {
+  const bool pressed = digitalRead(BUTTON_PIN) == LOW;
+  const unsigned long now = millis();
+
+  if (pressed && !wasPressed) {
+    pressedAt = now;
+    longHandled = false;
+  }
+  if (pressed && bladeOn && !longHandled && now - pressedAt >= LONG_PRESS_MS) {
+    colorIndex = (colorIndex + 1) % colorCount;
+    longHandled = true;
+  }
+  if (!pressed && wasPressed && !longHandled && now - pressedAt >= DEBOUNCE_MS) {
+    bladeOn = !bladeOn;
+  }
+  wasPressed = pressed;
+
+  const uint16_t target = bladeOn ? NUM_LEDS : 0;
+  if (length < target) {
+    length = (length + 4 < target) ? length + 4 : target;
+  } else if (length > target) {
+    length = (length > 4) ? length - 4 : 0;
+  }
+
+  fill_solid(leds, NUM_LEDS, CRGB::Black);
+  fill_solid(leds, length, colors[colorIndex]);
+  FastLED.show();
+  delay(5);
+}
