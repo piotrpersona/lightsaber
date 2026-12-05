@@ -19,7 +19,7 @@ bool longHandled = false;
 unsigned long pressedAt = 0;
 
 void setup() {
-  FastLED.addLeds<WS2812B, LED_PIN, GRB>(leds, NUM_LEDS);
+  FastLED.addLeds<WS2812B, LED_PIN, RGB>(leds, NUM_LEDS);
   FastLED.setMaxPowerInVoltsAndMilliamps(5, MAX_MA);
   pinMode(BUTTON_PIN, INPUT_PULLUP);
   FastLED.clear(true);
