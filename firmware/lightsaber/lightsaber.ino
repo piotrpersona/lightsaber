@@ -6,9 +6,10 @@
 
 constexpr uint8_t LED_PIN = 6;
 constexpr uint8_t BUTTON_PIN = 2;
-constexpr uint16_t NUM_LEDS = 144;
+constexpr uint16_t NUM_LEDS = 288;
+constexpr uint16_t BLADE_LEDS = NUM_LEDS / 2;
 constexpr uint16_t MAX_MA = POWER_MA;
-constexpr uint16_t STEP = 3;
+constexpr uint16_t STEP = 7;
 constexpr unsigned long LONG_PRESS_MS = 600;
 constexpr unsigned long DEBOUNCE_MS = 30;
 
@@ -47,7 +48,7 @@ void loop() {
   }
   wasPressed = pressed;
 
-  const uint16_t target = bladeOn ? NUM_LEDS : 0;
+  const uint16_t target = bladeOn ? BLADE_LEDS : 0;
   if (length < target) {
     length = (length + STEP < target) ? length + STEP : target;
   } else if (length > target) {
@@ -56,6 +57,7 @@ void loop() {
 
   fill_solid(leds, NUM_LEDS, CRGB::Black);
   fill_solid(leds, length, colors[colorIndex]);
+  fill_solid(leds + NUM_LEDS - length, length, colors[colorIndex]);
   FastLED.show();
   delay(5);
 }
