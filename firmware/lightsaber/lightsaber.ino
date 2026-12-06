@@ -11,10 +11,19 @@ constexpr uint16_t BLADE_LEDS = NUM_LEDS / 2;
 constexpr uint16_t MAX_MA = POWER_MA;
 constexpr uint16_t STEP = 8;
 constexpr unsigned long LONG_PRESS_MS = 600;
+constexpr unsigned long DOUBLE_CLICK_MS = 300;
 constexpr unsigned long DEBOUNCE_MS = 30;
 
 CRGB leds[NUM_LEDS];
-const CRGB colors[] = {CRGB::Blue, CRGB::Green, CRGB::Red, CRGB::Purple, CRGB::Cyan};
+const CRGB colors[] = {
+    CRGB::Green,
+    CRGB::Blue,
+    CRGB::Cyan,
+    CRGB::Red,
+    CRGB::Purple,
+    CRGB(255, 45, 0),
+    CRGB(150, 255, 0),
+};
 const uint8_t colorCount = sizeof(colors) / sizeof(colors[0]);
 
 uint8_t colorIndex = 0;
@@ -22,7 +31,9 @@ bool bladeOn = false;
 uint16_t length = 0;
 bool wasPressed = false;
 bool longHandled = false;
+bool clickPending = false;
 unsigned long pressedAt = 0;
+unsigned long releasedAt = 0;
 
 void setup() {
   FastLED.addLeds<WS2812B, LED_PIN, GRB>(leds, NUM_LEDS);
@@ -40,11 +51,23 @@ void loop() {
     longHandled = false;
   }
   if (pressed && bladeOn && !longHandled && now - pressedAt >= LONG_PRESS_MS) {
-    colorIndex = (colorIndex + 1) % colorCount;
+    bladeOn = false;
+    clickPending = false;
     longHandled = true;
   }
   if (!pressed && wasPressed && !longHandled && now - pressedAt >= DEBOUNCE_MS) {
-    bladeOn = !bladeOn;
+    if (!bladeOn) {
+      bladeOn = true;
+    } else if (clickPending && now - releasedAt <= DOUBLE_CLICK_MS) {
+      colorIndex = (colorIndex + 1) % colorCount;
+      clickPending = false;
+    } else {
+      clickPending = true;
+      releasedAt = now;
+    }
+  }
+  if (clickPending && now - releasedAt > DOUBLE_CLICK_MS) {
+    clickPending = false;
   }
   wasPressed = pressed;
 
