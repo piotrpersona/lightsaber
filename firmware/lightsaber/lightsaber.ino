@@ -9,7 +9,7 @@ constexpr uint8_t BUTTON_PIN = 2;
 constexpr uint16_t NUM_LEDS = 288;
 constexpr uint16_t BLADE_LEDS = NUM_LEDS / 2;
 constexpr uint16_t MAX_MA = POWER_MA;
-constexpr uint16_t STEP = 7;
+constexpr uint16_t STEP = 8;
 constexpr unsigned long LONG_PRESS_MS = 600;
 constexpr unsigned long DEBOUNCE_MS = 30;
 
