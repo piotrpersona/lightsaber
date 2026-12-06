@@ -167,7 +167,8 @@ button.copy{position:absolute;top:8px;right:8px;font:inherit;font-size:.8rem;bac
 
 constexpr uint8_t LED_PIN = 6;
 constexpr uint8_t BUTTON_PIN = 2;
-constexpr uint16_t NUM_LEDS = 144;
+constexpr uint16_t NUM_LEDS = 288;
+constexpr uint16_t BLADE_LEDS = NUM_LEDS / 2;
 constexpr uint16_t MAX_MA = 2500;
 constexpr unsigned long LONG_PRESS_MS = 600;
 
@@ -206,7 +207,7 @@ void loop() {
   }
   wasPressed = pressed;
 
-  const uint16_t target = bladeOn ? NUM_LEDS : 0;
+  const uint16_t target = bladeOn ? BLADE_LEDS : 0;
   if (length &lt; target) {
     length = (length + 4 &lt; target) ? length + 4 : target;
   } else if (length &gt; target) {
@@ -215,6 +216,7 @@ void loop() {
 
   fill_solid(leds, NUM_LEDS, CRGB::Black);
   fill_solid(leds, length, colors[colorIndex]);
+  fill_solid(leds + NUM_LEDS - length, length, colors[colorIndex]);
   FastLED.show();
   delay(5);
 }</pre>
@@ -291,14 +293,14 @@ void loop() {
 </section>
 
 <section id="k4">
-  <h2><span class="n">Krok 4</span>Taśmy plecami do siebie</h2>
+  <h2><span class="n">Krok 4</span>Taśmy plecami do siebie, szeregowo</h2>
   <div class="txt">
-    <p>Odetnij taśmy tak, by miały równą długość, ok. 95 cm (cięcie tylko na znaku nożyczek). Przyklej je tylnymi stronami do siebie. Diody mają świecić na dwie strony, a początki (DIN) mają leżeć na tym samym końcu.</p>
-    <p>Przylutuj do każdej taśmy trzy przewody. Taśma B jest obrócona, więc kolejność padów jest u niej odwrócona. Łącz zawsze plus z plusem, DIN z DIN, GND z GND.</p>
+    <p>Masz jedną taśmę 288 diod: czubek pierwszej taśmy (DOUT) jest połączony z początkiem drugiej (DIN). Jeśli łączysz je sam, polutuj czubek A z początkiem B (+5V, DOUT z DIN, GND). Potem przyklej taśmy tylnymi stronami do siebie. Diody świecą na dwie strony, a oba wolne końce z padami leżą przy rękojeści.</p>
+    <p>Do złącza JST idą trzy przewody z początku taśmy A: +5V, DIN i GND. Z końca taśmy B dolutuj jeszcze +5V i GND do tych samych przewodów. Zasilanie z dwóch stron sprawia, że koniec nie żółknie. DOUT taśmy B zostaw wolny.</p>
   </div>
   <figure>
     <div class="fig">
-      <svg viewBox="0 0 900 240" role="img" aria-label="Widok z góry na początki obu taśm: odwrócona kolejność padów u taśmy B i wspólne trzy przewody do złącza JST">
+      <svg viewBox="0 0 900 240" role="img" aria-label="Widok z góry na końce taśm przy rękojeści: z taśmy A idą +5V, DIN i GND, z taśmy B tylko +5V i GND, DOUT zostaje wolny">
         <rect class="part" x="300" y="40" width="580" height="60" rx="3"/>
         <rect class="part" x="300" y="140" width="580" height="60" rx="3"/>
         <g class="led">
@@ -308,24 +310,22 @@ void loop() {
         <rect class="pad" x="300" y="48" width="26" height="9"/><rect class="pad" x="300" y="66" width="26" height="9"/><rect class="pad" x="300" y="84" width="26" height="9"/>
         <rect class="pad" x="300" y="148" width="26" height="9"/><rect class="pad" x="300" y="166" width="26" height="9"/><rect class="pad" x="300" y="184" width="26" height="9"/>
         <text class="tm" x="334" y="56">+5V</text><text class="tm" x="334" y="74">DIN</text><text class="tm" x="334" y="92">GND</text>
-        <text class="tm" x="334" y="156">GND</text><text class="tm" x="334" y="174">DIN</text><text class="tm" x="334" y="192">+5V</text>
+        <text class="tm" x="334" y="156">GND</text><text class="tm" x="334" y="174">DOUT</text><text class="t mu" x="400" y="174">nie łączyć</text><text class="tm" x="334" y="192">+5V</text>
         <text class="t mu" x="880" y="32" text-anchor="end">Taśma A (przód)</text>
         <text class="t mu" x="880" y="218" text-anchor="end">Taśma B (przód, obrócona wzdłuż osi)</text>
         <polyline class="wire w-pos" points="300,52.5 180,52.5 180,188.5 300,188.5"/>
-        <polyline class="wire w-dat" points="300,70.5 215,70.5 215,170.5 300,170.5"/>
+        <polyline class="wire w-dat" points="300,70.5 215,70.5 215,120 70,120"/>
         <polyline class="wire w-gnd" points="300,88.5 250,88.5 250,152.5 300,152.5"/>
         <line class="wire w-pos" x1="180" y1="100" x2="70" y2="100"/>
-        <line class="wire w-dat" x1="215" y1="120" x2="70" y2="120"/>
-        <line class="wire w-gnd" x1="250" y1="140" x2="70" y2="140"/>
+                <line class="wire w-gnd" x1="250" y1="140" x2="70" y2="140"/>
         <circle class="dotp" cx="180" cy="100" r="4"/><circle class="dotg" cx="250" cy="140" r="4"/>
-        <circle fill="var(--dat)" cx="215" cy="120" r="4"/>
         <rect class="tint" x="20" y="86" width="50" height="68" rx="3"/>
         <text class="tb" x="45" y="114" text-anchor="middle">JST</text>
         <text class="tb" x="45" y="130" text-anchor="middle">SM</text>
         <text class="t mu" x="45" y="172" text-anchor="middle">do rękojeści</text>
       </svg>
     </div>
-    <figcaption>Trzy wspólne przewody wychodzą ze zworek między taśmami do jednego złącza JST. Linie różnych kolorów przecinają się bez połączenia. Kropka oznacza lut.</figcaption>
+    <figcaption>Dane idą szeregowo: taśma A od rękojeści do czubka, potem taśma B z powrotem. Plus i GND są połączone przy obu taśmach, DIN tylko przy A. Linie różnych kolorów przecinają się bez połączenia. Kropka oznacza lut.</figcaption>
   </figure>
   <div class="txt">
     <p>Przewody po lutowaniu: koszulki termokurczliwe na każdy lut. Długość przewodów do JST: ok. 5 cm. Wtyczka JST jest szeroka na ok. 7 mm, więc mieści się obok taśmy w rurze.</p>
@@ -413,7 +413,7 @@ void loop() {
       <li><label><input type="checkbox"> Wyłącznik OFF, ogniwo włożone, USB odłączone.</label></li>
       <li><label><input type="checkbox"> Wyłącznik ON. Kliknięcie przycisku zapala ostrze od dołu do góry.</label></li>
       <li><label><input type="checkbox"> Przytrzymanie 0,6 s zmienia kolor.</label></li>
-      <li><label><input type="checkbox"> Cała długość świeci równo, bez żółtego końca. Jeśli koniec żółknie, dolutuj drugi komplet przewodów plus i GND na końcu taśm.</label></li>
+      <li><label><input type="checkbox"> Cała długość świeci równo, bez żółtego końca. Jeśli koniec żółknie, sprawdź lut +5V i GND na końcu taśmy B przy złączu JST.</label></li>
       <li><label><input type="checkbox"> Złącze JST i przewody po 2 minutach nie są gorące.</label></li>
     </ul>
     <p><b>Ładowanie:</b> wyjmij ogniwo z koszyka i włóż do zewnętrznej ładowarki. Nie ładuj go w mieczu. Do zmiany kodu: wyłącznik OFF, potem USB.</p>

@@ -1,0 +1,260 @@
+// Wydrukowana rękojeść. Oś = X. X=0 to pommel, X=hilt_len to emiter. Góra (+Z) to strona przycisku.
+// Dwa warianty, wybierane zmienną part:
+//   z sankami:  part = "tube" + part = "sled"   (rura z otworem, sanki wsuwane od strony pommela)
+//   bez sanek:  part = "lower" + part = "upper" (dwie połówki skręcane M3, elektronika leży w dolnej)
+// W obu wariantach potrzebny jest part = "pommel".
+// Eksport wszystkiego: make hilt
+
+style = "luke";    // luke (ROTJ, tylko wariant z połówkami) | quigon
+part = "preview";   // preview | tube | sled | lower | upper | pommel
+
+id = 30;         // otwór w rękojeści; koszyk 21x20 mm ma przekątną 29 mm, mniej nie wolno
+wall = 2.5;
+od = id + 2 * wall;
+fit = 1.0;       // luz średnicy sanek w rurze
+hilt_len = 290;
+
+socket_d = 25.4; // ostrze 25 mm + luz
+socket_len = 40;
+socket_wall = 3;
+pigtail_d = 14;  // przejście na wtyk JST
+grub_d = 3.3;    // otwór pod gwint M4 (śruba dociskowa ostrza)
+
+plug_len = 10;
+cap_t = 6;
+screw_d = 3.4;   // luz pod M3
+pilot_d = 2.6;   // pod gwint M3 w tworzywie
+dring_d = 3.3;   // pod gwint M4 (D-ring)
+
+button_d = 12.2;
+switch_w = 12;   // zmierz swój wyłącznik
+switch_l = 7;
+
+nano_len = 45;
+nano_w = 18.6;
+nano_floor = -4;
+cell_len = 76;   // koszyk 18650 21x20x76 mm
+cell_h = 20;
+front_len = 30;
+front_w = 22;
+front_floor = -3;
+divider = 3;
+notch_w = 8;
+pull_hole = 3;
+
+div1_x = nano_len + 1;
+cell_x = div1_x + divider;
+div2_x = cell_x + cell_len + 1;
+front_x = div2_x + divider;
+sled_len = front_x + front_len;
+
+chamber_end = hilt_len - socket_len - socket_wall;
+sled_x = chamber_end - sled_len - 2;
+button_x = sled_x + front_x + 8;
+switch_x = sled_x + front_x + 22;
+grub_x = hilt_len - 15;
+plug_x = plug_len / 2;
+seam_x = style == "luke"
+    ? [70, sled_x + nano_len / 2, sled_x + front_x + front_len / 2]
+    : [30, 60, sled_x + nano_len / 2, sled_x + front_x + front_len / 2];
+neck_r = 11.5;
+neck_bore = 18;
+neck_from = 14;
+neck_to = 42;
+neck_flare = 20;
+boss_y = 12.6;
+boss_d = 6.2;
+outer_flat = 1.0;
+box_top = od / 2 + 1;
+box_w = 22;
+emitter_x = chamber_end + socket_wall;
+
+module along_x() { rotate([0, 90, 0]) children(); }
+
+module sled_body(d, flat) {
+    r = d / 2;
+    intersection() {
+        along_x() cylinder(d = d, h = sled_len, $fn = 120);
+        translate([0, -d, -(r - flat)]) cube([sled_len, 2 * d, d]);
+    }
+}
+
+module sled_pockets(d) {
+    module pocket(x, len, width, floor_z) {
+        translate([x, -width / 2, floor_z]) cube([len, width, d]);
+    }
+    module notch(x) { translate([x - 0.1, -notch_w / 2, -2]) cube([divider + 0.2, notch_w, d]); }
+    pocket(-0.1, nano_len + 1.1, nano_w, nano_floor);
+    pocket(cell_x, cell_len + 1, d + 2, -cell_h / 2);
+    pocket(front_x, front_len + 0.1, front_w, front_floor);
+    notch(div1_x);
+    notch(div2_x);
+}
+
+module sled(d, flat, pull) {
+    difference() {
+        sled_body(d, flat);
+        sled_pockets(d);
+        if (pull)
+            translate([3, 0, -d / 2 + 3]) rotate([90, 0, 0]) cylinder(d = pull_hole, h = d + 2, center = true, $fn = 32);
+    }
+}
+
+module sled_fused() {
+    translate([sled_x, 0, 0]) {
+        intersection() {
+            sled(id + 0.2, 0, false);
+            translate([-1, -od, -od]) cube([sled_len + 2, 2 * od, od]);
+        }
+        intersection() {
+            sled(id - 0.3, 0, false);
+            translate([-1, -od, 0]) cube([sled_len + 2, 2 * od, od]);
+        }
+    }
+}
+
+module bore() {
+    if (style == "luke") {
+        translate([-1, 0, 0]) along_x() cylinder(d = id, h = neck_from + 1, $fn = 120);
+        translate([neck_from, 0, 0]) along_x() cylinder(d = neck_bore, h = neck_to - neck_from + 2, $fn = 120);
+        translate([neck_to + 2, 0, 0]) along_x() cylinder(d1 = neck_bore, d2 = id, h = neck_flare - 2, $fn = 120);
+        translate([neck_to + neck_flare - 0.1, 0, 0]) along_x() cylinder(d = id, h = chamber_end - neck_to - neck_flare + 0.1, $fn = 120);
+    } else {
+        translate([-1, 0, 0]) along_x() cylinder(d = id, h = chamber_end + 1, $fn = 120);
+    }
+    translate([chamber_end + socket_wall, 0, 0]) along_x() cylinder(d = socket_d, h = socket_len + 1, $fn = 120);
+    translate([chamber_end - 1, 0, 0]) along_x() cylinder(d = pigtail_d, h = socket_wall + 2, $fn = 60);
+}
+
+module pad(x) {
+    translate([x, 0, id / 2 - 3.5]) cylinder(d = 18, h = od, $fn = 60);
+}
+
+module ring(x, d, t) { translate([x, 0, 0]) along_x() cylinder(d = d, h = t, $fn = 120); }
+
+module cylinder_x(d) { along_x() cylinder(d = d, h = hilt_len, $fn = 120); }
+
+module rings(xs, d, t) { for (x = xs) ring(x, d, t); }
+
+module revolve(points) { along_x() rotate_extrude($fn = 120) polygon(points); }
+
+module luke_outer() {
+    r = od / 2;
+    difference() {
+        union() {
+            revolve([
+                [0, 0], [r, 0], [r, neck_from - 2], [neck_r, neck_from],
+                [neck_r, neck_to], [r, neck_to + neck_flare], [r, hilt_len], [0, hilt_len]
+            ]);
+            ring(26, 29, 5);
+            ring(34, 25, 3);
+            rings([72 : 9 : 126], od + 4, 4);
+        }
+        for (a = [0 : 60 : 300])
+            rotate([a, 0, 0]) translate([hilt_len - 9, -2.5, r - 2]) cube([10, 5, 4]);
+    }
+}
+
+module quigon_outer() {
+    cylinder_x(od);
+    ring(0, od + 2, 22);
+    rings([30 : 8 : 198], od + 4, 4);
+    ring(204, od + 2, 4);
+    ring(emitter_x - 4, od + 3, 3);
+    translate([emitter_x, 0, 0]) along_x() cylinder(d1 = od, d2 = od + 10, h = hilt_len - emitter_x, $fn = 120);
+    ring(hilt_len - 5, od + 10, 5);
+}
+
+module outer() {
+    if (style == "luke") luke_outer();
+    else quigon_outer();
+}
+
+module button_box() {
+    translate([button_x - 11, -box_w / 2, 0])
+        cube([switch_x - button_x + 22, box_w, box_top]);
+    if (style == "quigon")
+        translate([30, -3, 0]) cube([176, 6, od / 2 + 3.5]);
+}
+
+module shell() {
+    difference() {
+        union() {
+            difference() {
+                union() { outer(); button_box(); }
+                bore();
+            }
+            intersection() {
+                union() { outer(); button_box(); }
+                union() { pad(button_x); pad(switch_x); }
+            }
+        }
+        translate([button_x, 0, 0]) cylinder(d = button_d, h = od, $fn = 60);
+        translate([switch_x - switch_l / 2, -switch_w / 2, 0]) cube([switch_l, switch_w, od]);
+        translate([grub_x, 0, 0]) cylinder(d = grub_d, h = od, $fn = 32);
+        translate([plug_x, 0, -od]) cylinder(d = screw_d, h = 2 * od, $fn = 32);
+    }
+}
+
+module half(side) {
+    translate([-1, -od, side > 0 ? 0 : -od]) cube([hilt_len + 2, 2 * od, od]);
+}
+
+module lower_half() {
+    difference() {
+        union() {
+            intersection() { shell(); half(-1); }
+            sled_fused();
+            for (x = seam_x, s = [-1, 1])
+                translate([x, s * boss_y, -9]) cylinder(d = boss_d, h = 9, $fn = 40);
+        }
+        for (x = seam_x, s = [-1, 1]) {
+            translate([x, s * boss_y, -od]) cylinder(d = screw_d, h = od, $fn = 32);
+            translate([x, s * boss_y, -od]) cylinder(d = 6.2, h = od - 6.9, $fn = 40);
+        }
+        translate([-1, -od, -od]) cube([hilt_len + 2, 2 * od, od / 2 + outer_flat]);
+    }
+}
+
+module upper_half() {
+    difference() {
+        union() {
+            intersection() { shell(); half(1); }
+            for (x = seam_x, s = [-1, 1])
+                translate([x, s * boss_y, 0]) cylinder(d = boss_d, h = 8, $fn = 40);
+        }
+        for (x = seam_x, s = [-1, 1])
+            translate([x, s * boss_y, -1]) cylinder(d = pilot_d, h = 8, $fn = 32);
+    }
+}
+
+module pommel_cap() {
+    if (style == "luke") {
+        translate([-8, 0, 0]) along_x() cylinder(d1 = od + 10, d2 = od + 2, h = 8, $fn = 120);
+        ring(-11, od + 10, 3);
+    } else {
+        ring(-6, od + 2, 6);
+    }
+}
+
+module pommel_model() {
+    difference() {
+        union() {
+            pommel_cap();
+            along_x() cylinder(d = id - 0.4, h = plug_len, $fn = 120);
+        }
+        translate([-cap_t - 6, 0, 0]) along_x() cylinder(d = dring_d, h = cap_t + plug_len + 8, $fn = 32);
+        translate([plug_x, 0, -od]) cylinder(d = pilot_d, h = 2 * od, $fn = 32);
+    }
+}
+
+module pommel() { translate([0, 0, 11]) rotate([0, -90, 0]) pommel_model(); }
+
+if (part == "preview") { shell(); pommel_model(); }
+else if (part == "tube") shell();
+else if (part == "sled") sled(id - fit, 1.5, true);
+else if (part == "lower") lower_half();
+else if (part == "upper") upper_half();
+else if (part == "pommel") pommel();
+
+echo(part = part, srednica_zewn = od, dlugosc = hilt_len, sanki_x = sled_x, przycisk_x = button_x, wylacznik_x = switch_x);

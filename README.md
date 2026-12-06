@@ -11,6 +11,7 @@ Miecz świetlny: Arduino Nano, dwie taśmy WS2812B 144 LED/m plecami do siebie, 
 | `docs/parts.md` | Lista części. `[x]` mam, `[ ]` do kupienia. |
 | `Makefile` | `make build` i `make upload` przez `arduino-cli`. |
 | `firmware/striptest/` | Test dwóch połączonych pasków (288 diod): ostrze wysuwa się od obu końców. `make test COLOR=Red`. |
+| `cad/hilt.scad` | Wydrukowana rękojeść, dwa warianty (z sankami: `tube` + `sled`, bez sanek: `lower` + `upper`) i zaślepka `pommel`. `make hilt` robi STL-e w `cad/hilt_*.stl` (wymaga OpenSCAD). |
 
 ## Piny
 
