@@ -10,9 +10,9 @@ constexpr uint16_t NUM_LEDS = 288;
 constexpr uint16_t BLADE_LEDS = NUM_LEDS / 2;
 constexpr uint16_t MAX_MA = POWER_MA;
 constexpr uint16_t STEP = 8;
-constexpr unsigned long LONG_PRESS_MS = 600;
-constexpr unsigned long DOUBLE_CLICK_MS = 300;
-constexpr unsigned long DEBOUNCE_MS = 30;
+constexpr unsigned long LONG_PRESS_MS = 1000;
+constexpr unsigned long DOUBLE_CLICK_MS = 600;
+constexpr unsigned long DEBOUNCE_MS = 50;
 
 CRGB leds[NUM_LEDS];
 const CRGB colors[] = {
@@ -22,6 +22,7 @@ const CRGB colors[] = {
     CRGB::Red,
     CRGB::Purple,
     CRGB(255, 45, 0),
+    CRGB(235, 170, 0),
     CRGB(150, 255, 0),
 };
 const uint8_t colorCount = sizeof(colors) / sizeof(colors[0]);
@@ -29,6 +30,9 @@ const uint8_t colorCount = sizeof(colors) / sizeof(colors[0]);
 uint8_t colorIndex = 0;
 bool bladeOn = false;
 uint16_t length = 0;
+bool rawPressed = false;
+bool stablePressed = false;
+unsigned long rawChangedAt = 0;
 bool wasPressed = false;
 bool longHandled = false;
 bool clickPending = false;
@@ -43,8 +47,16 @@ void setup() {
 }
 
 void loop() {
-  const bool pressed = digitalRead(BUTTON_PIN) == LOW;
+  const bool raw = digitalRead(BUTTON_PIN) == LOW;
   const unsigned long now = millis();
+  if (raw != rawPressed) {
+    rawPressed = raw;
+    rawChangedAt = now;
+  }
+  if (now - rawChangedAt >= DEBOUNCE_MS) {
+    stablePressed = rawPressed;
+  }
+  const bool pressed = stablePressed;
 
   if (pressed && !wasPressed) {
     pressedAt = now;
@@ -55,7 +67,7 @@ void loop() {
     clickPending = false;
     longHandled = true;
   }
-  if (!pressed && wasPressed && !longHandled && now - pressedAt >= DEBOUNCE_MS) {
+  if (!pressed && wasPressed && !longHandled) {
     if (!bladeOn) {
       bladeOn = true;
     } else if (clickPending && now - releasedAt <= DOUBLE_CLICK_MS) {
