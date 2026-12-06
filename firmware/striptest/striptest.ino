@@ -7,8 +7,16 @@
 constexpr uint8_t LED_PIN = 6;
 constexpr uint16_t NUM_LEDS = 288;
 constexpr int16_t TEST_LEDS = NUM_LEDS / 2;
-constexpr uint8_t BRIGHTNESS = 70;
-constexpr uint16_t MAX_MA = 400;
+#ifndef TEST_BRIGHTNESS
+#define TEST_BRIGHTNESS 70
+#endif
+
+#ifndef TEST_MAX_MA
+#define TEST_MAX_MA 400
+#endif
+
+constexpr uint8_t BRIGHTNESS = TEST_BRIGHTNESS;
+constexpr uint16_t MAX_MA = TEST_MAX_MA;
 constexpr int16_t STEP = 6;
 
 CRGB leds[NUM_LEDS];
