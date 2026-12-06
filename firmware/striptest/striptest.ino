@@ -1,7 +1,12 @@
 #include <FastLED.h>
 
+#ifdef TEST_RGB
+#define TEST_CRGB CRGB(TEST_RGB)
+#else
 #ifndef TEST_COLOR
 #define TEST_COLOR Green
+#endif
+#define TEST_CRGB CRGB::TEST_COLOR
 #endif
 
 constexpr uint8_t LED_PIN = 6;
@@ -39,8 +44,8 @@ void loop() {
   }
 
   fill_solid(leds, NUM_LEDS, CRGB::Black);
-  fill_solid(leds, length, CRGB::TEST_COLOR);
-  fill_solid(leds + NUM_LEDS - length, length, CRGB::TEST_COLOR);
+  fill_solid(leds, length, TEST_CRGB);
+  fill_solid(leds + NUM_LEDS - length, length, TEST_CRGB);
   FastLED.show();
   delay(length == 0 || length == TEST_LEDS ? 1000 : 5);
 }
