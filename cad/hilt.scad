@@ -1,15 +1,17 @@
-// Wydrukowana rękojeść. Oś = X. X=0 to pommel, X=hilt_len to emiter. Góra (+Z) to strona przycisku.
-// Dwa warianty, wybierane zmienną part:
+// Rękojeść. Oś = X. X=0 to pommel, X=hilt_len to emiter. Góra (+Z) to strona przycisku.
+// style = "alu": kupiona rura aluminiowa 35/31 mm. Drukujesz tylko sled, pommel i emitter.
+//   "tube" w podglądzie to rura do wywiercenia (przycisk, wyłącznik, śruby).
+// Warianty wydrukowane (luke, quigon), wybierane zmienną part:
 //   z sankami:  part = "tube" + part = "sled"   (rura z otworem, sanki wsuwane od strony pommela)
 //   bez sanek:  part = "lower" + part = "upper" (dwie połówki skręcane M3, elektronika leży w dolnej)
 // W obu wariantach potrzebny jest part = "pommel".
 // Eksport wszystkiego: make hilt
 
-style = "luke";    // luke (ROTJ, tylko wariant z połówkami) | quigon
-part = "preview";   // preview | tube | sled | lower | upper | pommel
+style = "alu";     // alu (rura aluminiowa 35/31) | luke (ROTJ, tylko wariant z połówkami) | quigon
+part = "preview";   // preview | tube | sled | lower | upper | pommel | emitter | tip
 
-id = 30;         // otwór w rękojeści; koszyk 21x20 mm ma przekątną 29 mm, mniej nie wolno
-wall = 2.5;
+id = style == "alu" ? 31 : 30;   // otwór w rękojeści; koszyk 21x20 mm ma przekątną 29 mm, mniej nie wolno
+wall = style == "alu" ? 2 : 2.5;
 od = id + 2 * wall;
 fit = 1.0;       // luz średnicy sanek w rurze
 hilt_len = 290;
@@ -19,6 +21,12 @@ socket_len = 40;
 socket_wall = 3;
 pigtail_d = 14;  // przejście na wtyk JST
 grub_d = 3.3;    // otwór pod gwint M4 (śruba dociskowa ostrza)
+blade_od = 25;
+blade_id = 21;   // rura ostrza 25/21
+tip_wall = 1.2;  // same obrysy, bez wypełnienia: równe światło
+tip_stem = 10;
+tip_h = 26;      // wysokość kopułki, profil jak pocisk
+tip_fit = 0.3;
 
 plug_len = 10;
 cap_t = 6;
@@ -37,7 +45,7 @@ cell_len = 76;   // koszyk 18650 21x20x76 mm
 cell_h = 20;
 front_len = 30;
 front_w = 22;
-front_floor = -3;
+front_floor = style == "alu" ? -6 : -3;   // alu: piny przycisku sięgają ok. 5 mm za nakrętkę
 divider = 3;
 notch_w = 8;
 pull_hole = 3;
@@ -53,6 +61,7 @@ sled_x = chamber_end - sled_len - 2;
 button_x = sled_x + front_x + 8;
 switch_x = sled_x + front_x + 22;
 grub_x = hilt_len - 15;
+emitter_screw_x = chamber_end + 6;
 plug_x = plug_len / 2;
 seam_x = style == "luke"
     ? [70, sled_x + nano_len / 2, sled_x + front_x + front_len / 2]
@@ -167,7 +176,8 @@ module quigon_outer() {
 
 module outer() {
     if (style == "luke") luke_outer();
-    else quigon_outer();
+    else if (style == "quigon") quigon_outer();
+    else cylinder_x(od);
 }
 
 module button_box() {
@@ -177,7 +187,24 @@ module button_box() {
         translate([30, -3, 0]) cube([176, 6, od / 2 + 3.5]);
 }
 
+module alu_tube() {
+    difference() {
+        cylinder_x(od);
+        translate([-1, 0, 0]) along_x() cylinder(d = id, h = hilt_len + 2, $fn = 120);
+        translate([button_x, 0, 0]) cylinder(d = button_d, h = od, $fn = 60);
+        translate([switch_x, 0, 0]) cylinder(d = switch_w, h = od, $fn = 60);
+        translate([grub_x, 0, 0]) cylinder(d = 4.2, h = od, $fn = 32);
+        translate([plug_x, 0, -od]) cylinder(d = screw_d, h = 2 * od, $fn = 32);
+        translate([emitter_screw_x, 0, -od]) cylinder(d = screw_d, h = 2 * od, $fn = 32);
+    }
+}
+
 module shell() {
+    if (style == "alu") alu_tube();
+    else printed_shell();
+}
+
+module printed_shell() {
     difference() {
         union() {
             difference() {
@@ -248,13 +275,49 @@ module pommel_model() {
     }
 }
 
+module emitter_plug() {
+    difference() {
+        translate([chamber_end, 0, 0]) along_x() cylinder(d = id - 0.4, h = socket_len + socket_wall, $fn = 120);
+        translate([chamber_end + socket_wall, 0, 0]) along_x() cylinder(d = socket_d, h = socket_len + 1, $fn = 120);
+        translate([chamber_end - 1, 0, 0]) along_x() cylinder(d = pigtail_d, h = socket_wall + 2, $fn = 60);
+        translate([grub_x, 0, 0]) cylinder(d = pilot_d + 0.7, h = od, $fn = 32);
+        translate([emitter_screw_x, 0, -od]) cylinder(d = pilot_d, h = 2 * od, $fn = 32);
+    }
+}
+
+module emitter() { rotate([0, -90, 0]) translate([-chamber_end, 0, 0]) emitter_plug(); }
+
+module tip() {
+    stem_d = blade_id - tip_fit;
+    r = blade_od / 2;
+    difference() {
+        union() {
+            cylinder(d = stem_d, h = tip_stem, $fn = 120);
+            translate([0, 0, tip_stem]) {
+                cylinder(r = r, h = tip_wall, $fn = 120);
+                translate([0, 0, tip_wall]) intersection() {
+                    scale([1, 1, tip_h / r]) sphere(r = r, $fn = 120);
+                    cylinder(r = r, h = tip_h, $fn = 120);
+                }
+            }
+        }
+        translate([0, 0, -1]) cylinder(d = stem_d - 2 * tip_wall, h = tip_stem + tip_wall + 1, $fn = 120);
+        translate([0, 0, tip_stem + tip_wall]) intersection() {
+            scale([1, 1, (tip_h - tip_wall) / (r - tip_wall)]) sphere(r = r - tip_wall, $fn = 120);
+            cylinder(r = r, h = tip_h, $fn = 120);
+        }
+    }
+}
+
 module pommel() { translate([0, 0, 11]) rotate([0, -90, 0]) pommel_model(); }
 
-if (part == "preview") { shell(); pommel_model(); }
+if (part == "preview") { shell(); pommel_model(); if (style == "alu") { translate([sled_x, 0, 0]) sled(id - fit, 1.5, false); emitter_plug(); } }
 else if (part == "tube") shell();
 else if (part == "sled") sled(id - fit, 1.5, true);
 else if (part == "lower") lower_half();
 else if (part == "upper") upper_half();
 else if (part == "pommel") pommel();
+else if (part == "emitter") emitter();
+else if (part == "tip") tip();
 
 echo(part = part, srednica_zewn = od, dlugosc = hilt_len, sanki_x = sled_x, przycisk_x = button_x, wylacznik_x = switch_x);

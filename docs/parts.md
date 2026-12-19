@@ -31,7 +31,7 @@
 - [x] Ogniwo Li-Ion 18650 wysokoprądowe (min. 10–15 A) – 1 szt. (np. Samsung 30Q, Sony/Murata VTC5A, Molicel P28A).
 
 ## 4. Chassis (sanki), montaż i wykończenie
-- [ ] Rękojeść wydrukowana z `cad/hilt.scad` (PETG, nie PLA – ogniwo się grzeje), śruby M3×16 (po 8 szt. na wariant z połówkami), M3×8 (2 szt. do pommela), M4 do ostrza i D-ringu.
+- [ ] Rura aluminiowa 35 mm, ścianka 2 mm (środek 31 mm), dł. 290 mm. Z `cad/hilt.scad` drukujesz `sled`, `pommel`, `emitter` (PETG, nie PLA – ogniwo się grzeje). Śruby M3×8 (2 szt., pommel i emiter przez ściankę rury), M4 do ostrza i D-ringu.
 - [ ] Koszulka termokurczliwa 25–30 mm (10 cm do zaizolowania Arduino Nano) + cienkie koszulki 2–4 mm na przewody.
 - [ ] Opaski zaciskowe (trytytki) mini 2,5×100 mm – paczka.
 - [ ] Postarzanie / malowanie mosiądzu: papier ścierny wodny P600–P800 oraz P1500–P2000 / wełna stalowa 0000, odtłuszczacz (IPA / benzyna ekstrakcyjna), podkład do metali kolorowych w sprayu, czarny lakier w sprayu (satyna/półmat) + taśma malarska na gwinty.

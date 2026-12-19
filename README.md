@@ -10,8 +10,8 @@ Miecz świetlny: Arduino Nano, dwie taśmy WS2812B 144 LED/m plecami do siebie, 
 | `docs/assembly.html` | Instrukcja montażu krok po kroku ze schematami. |
 | `docs/parts.md` | Lista części. `[x]` mam, `[ ]` do kupienia. |
 | `Makefile` | `make build` i `make upload` przez `arduino-cli`. |
-| `firmware/striptest/` | Test dwóch połączonych pasków (288 diod): ostrze wysuwa się od obu końców. `make test COLOR=Red`. |
-| `cad/hilt.scad` | Wydrukowana rękojeść, dwa warianty (z sankami: `tube` + `sled`, bez sanek: `lower` + `upper`) i zaślepka `pommel`. `make hilt` robi STL-e w `cad/hilt_*.stl` (wymaga OpenSCAD). |
+| `firmware/striptest/` | Test dwóch połączonych pasków (286 diod: A 144, B 142): ostrze wysuwa się od obu końców, migocze i zmienia kolor co 5 s. `make test`. |
+| `cad/hilt.scad` | Rękojeść z rury aluminiowej 35/31 mm (domyślnie, `style = "alu"`): drukujesz `sled`, `pommel`, `emitter`. Podgląd rury z otworami: `part = "tube"`. Warianty w całości drukowane: `style = "luke"` lub `"quigon"`. `make hilt` robi STL-e w `cad/hilt_*.stl` (wymaga OpenSCAD). |
 
 ## Piny
 
@@ -26,7 +26,7 @@ Miecz świetlny: Arduino Nano, dwie taśmy WS2812B 144 LED/m plecami do siebie, 
 make build
 make upload
 make upload POWER_MA=2500
-make test COLOR=Green
+make test
 ```
 
 Płytka: Arduino Nano, procesor ATmega328P (nowy bootloader). Wymaga biblioteki FastLED.

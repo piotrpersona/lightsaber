@@ -6,24 +6,30 @@
 
 constexpr uint8_t LED_PIN = 6;
 constexpr uint8_t BUTTON_PIN = 2;
-constexpr uint16_t NUM_LEDS = 288;
-constexpr uint16_t BLADE_LEDS = NUM_LEDS / 2;
+constexpr uint16_t STRIP_A_LEDS = 144;
+constexpr uint16_t STRIP_B_LEDS = 142;
+constexpr uint16_t NUM_LEDS = STRIP_A_LEDS + STRIP_B_LEDS;
+constexpr uint16_t BLADE_LEDS = max(STRIP_A_LEDS, STRIP_B_LEDS);
 constexpr uint16_t MAX_MA = POWER_MA;
-constexpr uint16_t STEP = 8;
-constexpr unsigned long LONG_PRESS_MS = 1000;
-constexpr unsigned long DOUBLE_CLICK_MS = 600;
+constexpr uint16_t STEP = 9;
+constexpr uint8_t FLICKER_DEPTH = 60;
+constexpr uint8_t SPIKE_DEPTH = 160;
+constexpr uint8_t SPIKE_CHANCE = 30;
+constexpr uint8_t FLICKER_MAX_FRAMES = 3;
+constexpr unsigned long LONG_PRESS_MS = 500;
+constexpr unsigned long DOUBLE_CLICK_MS = 900;
 constexpr unsigned long DEBOUNCE_MS = 50;
 
 CRGB leds[NUM_LEDS];
 const CRGB colors[] = {
     CRGB::Green,
     CRGB::Blue,
-    CRGB::Cyan,
     CRGB::Red,
-    CRGB::Purple,
-    CRGB(255, 45, 0),
-    CRGB(235, 170, 0),
-    CRGB(150, 255, 0),
+    CRGB(255, 15, 0),
+    CRGB(255, 160, 0),
+    CRGB(0, 255, 192),
+    CRGB(57, 0, 237),
+    CRGB(160, 0, 255),
 };
 const uint8_t colorCount = sizeof(colors) / sizeof(colors[0]);
 
@@ -38,10 +44,11 @@ bool longHandled = false;
 bool clickPending = false;
 unsigned long pressedAt = 0;
 unsigned long releasedAt = 0;
+uint8_t dimming = 0;
+uint8_t dimmingFrames = 0;
 
 void setup() {
   FastLED.addLeds<WS2812B, LED_PIN, GRB>(leds, NUM_LEDS);
-  FastLED.setMaxPowerInVoltsAndMilliamps(5, MAX_MA);
   pinMode(BUTTON_PIN, INPUT_PULLUP);
   FastLED.clear(true);
 }
@@ -90,9 +97,19 @@ void loop() {
     length = (length > STEP) ? length - STEP : 0;
   }
 
+  if (dimmingFrames == 0) {
+    dimmingFrames = random8(1, FLICKER_MAX_FRAMES + 1);
+    dimming = random8() < SPIKE_CHANCE ? random8(FLICKER_DEPTH, SPIKE_DEPTH) : random8(FLICKER_DEPTH);
+  }
+  dimmingFrames--;
+
   fill_solid(leds, NUM_LEDS, CRGB::Black);
-  fill_solid(leds, length, colors[colorIndex]);
-  fill_solid(leds + NUM_LEDS - length, length, colors[colorIndex]);
-  FastLED.show();
+  const uint16_t lengthA = min(length, STRIP_A_LEDS);
+  const uint16_t lengthB = min(length, STRIP_B_LEDS);
+  fill_solid(leds, lengthA, colors[colorIndex]);
+  fill_solid(leds + NUM_LEDS - lengthB, lengthB, colors[colorIndex]);
+  const uint8_t brightness = calculate_max_brightness_for_power_vmA(leds, NUM_LEDS, 255, 5, MAX_MA);
+  fadeToBlackBy(leds, NUM_LEDS, dimming);
+  FastLED.show(brightness);
   delay(5);
 }
