@@ -29,7 +29,6 @@ const CRGB colors[] = {
     CRGB(255, 160, 0),
     CRGB(0, 255, 192),
     CRGB(57, 0, 237),
-    CRGB(160, 0, 255),
 };
 const uint8_t colorCount = sizeof(colors) / sizeof(colors[0]);
 
