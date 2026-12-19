@@ -27,6 +27,7 @@ const CRGB colors[] = {
     CRGB::Red,
     CRGB(255, 15, 0),
     CRGB(255, 160, 0),
+    CRGB(160, 255, 0),
     CRGB(0, 255, 192),
     CRGB(120, 0, 255),
 };
