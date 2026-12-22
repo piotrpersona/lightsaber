@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" font-family="-apple-system, Helvetica, Arial, sans-serif">
+  <rect width="960" height="520" fill="#f7f6f2"/>
+  <text x="480" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="#222">Złącza do przycisku i wyłącznika (widok z boku, schematycznie)</text>
+
+  <!-- 1. Dupont -->
+  <g transform="translate(20,60)">
+    <rect x="0" y="0" width="215" height="400" rx="10" fill="#fff" stroke="#ccc"/>
+    <text x="107" y="28" text-anchor="middle" font-size="16" font-weight="700">1. Dupont (jumper)</text>
+    <text x="107" y="48" text-anchor="middle" font-size="12" fill="#555">raster 2,54 mm</text>
+    <!-- female -->
+    <path d="M10 110 H60" stroke="#c0392b" stroke-width="5"/>
+    <path d="M10 135 H60" stroke="#111" stroke-width="5"/>
+    <rect x="60" y="95" width="42" height="55" rx="3" fill="#222"/>
+    <circle cx="95" cy="112" r="4" fill="#777"/><circle cx="95" cy="133" r="4" fill="#777"/>
+    <!-- male -->
+    <rect x="115" y="95" width="42" height="55" rx="3" fill="#222"/>
+    <rect x="102" y="109" width="26" height="5" fill="#d4af37"/><rect x="102" y="130" width="26" height="5" fill="#d4af37"/>
+    <path d="M157 110 H205" stroke="#c0392b" stroke-width="5"/>
+    <path d="M157 135 H205" stroke="#111" stroke-width="5"/>
+    <text x="107" y="200" text-anchor="middle" font-size="13">Czarna obudowa, goły pin</text>
+    <text x="107" y="222" text-anchor="middle" font-size="13">Trzyma luźno, łatwo wypada</text>
+    <text x="107" y="262" text-anchor="middle" font-size="14" font-weight="700" fill="#2e7d32">Przycisk: OK</text>
+    <text x="107" y="284" text-anchor="middle" font-size="14" font-weight="700" fill="#c62828">Wyłącznik: NIE (ok. 1 A)</text>
+    <text x="107" y="324" text-anchor="middle" font-size="12" fill="#555">owiń koszulką,</text>
+    <text x="107" y="342" text-anchor="middle" font-size="12" fill="#555">żeby się nie rozpięło</text>
+  </g>
+
+  <!-- 2. JST-XH -->
+  <g transform="translate(250,60)">
+    <rect x="0" y="0" width="215" height="400" rx="10" fill="#fff" stroke="#ccc"/>
+    <text x="107" y="28" text-anchor="middle" font-size="16" font-weight="700">2. JST-XH 2-pin</text>
+    <text x="107" y="48" text-anchor="middle" font-size="12" fill="#555">raster 2,5 mm</text>
+    <path d="M10 112 H55" stroke="#c0392b" stroke-width="5"/>
+    <path d="M10 138 H55" stroke="#111" stroke-width="5"/>
+    <rect x="55" y="92" width="50" height="62" rx="3" fill="#f2f0e6" stroke="#aaa"/>
+    <rect x="75" y="86" width="12" height="8" fill="#f2f0e6" stroke="#aaa"/>
+    <rect x="110" y="92" width="50" height="62" rx="3" fill="#f2f0e6" stroke="#aaa"/>
+    <path d="M160 112 H205" stroke="#c0392b" stroke-width="5"/>
+    <path d="M160 138 H205" stroke="#111" stroke-width="5"/>
+    <text x="107" y="200" text-anchor="middle" font-size="13">Biała obudowa z zatrzaskiem</text>
+    <text x="107" y="222" text-anchor="middle" font-size="13">Nie da się podłączyć odwrotnie</text>
+    <text x="107" y="262" text-anchor="middle" font-size="14" font-weight="700" fill="#2e7d32">Przycisk: dobre</text>
+    <text x="107" y="284" text-anchor="middle" font-size="14" font-weight="700" fill="#c62828">Wyłącznik: nie (ok. 3 A)</text>
+  </g>
+
+  <!-- 3. JST-SM -->
+  <g transform="translate(480,60)">
+    <rect x="0" y="0" width="215" height="400" rx="10" fill="#fff" stroke="#ccc"/>
+    <text x="107" y="28" text-anchor="middle" font-size="16" font-weight="700">3. JST-SM 2-pin</text>
+    <text x="107" y="48" text-anchor="middle" font-size="12" fill="#555">masz taki 3-pin od ostrza</text>
+    <path d="M10 112 H55" stroke="#c0392b" stroke-width="5"/>
+    <path d="M10 138 H55" stroke="#111" stroke-width="5"/>
+    <rect x="55" y="92" width="50" height="62" rx="12" fill="#e9e6d9" stroke="#aaa"/>
+    <circle cx="90" cy="112" r="4" fill="#999"/><circle cx="90" cy="134" r="4" fill="#999"/>
+    <rect x="110" y="92" width="50" height="62" rx="4" fill="#e9e6d9" stroke="#aaa"/>
+    <rect x="100" y="108" width="16" height="5" fill="#d4af37"/><rect x="100" y="130" width="16" height="5" fill="#d4af37"/>
+    <path d="M160 112 H205" stroke="#c0392b" stroke-width="5"/>
+    <path d="M160 138 H205" stroke="#111" stroke-width="5"/>
+    <text x="107" y="200" text-anchor="middle" font-size="13">Jedna strona zaokrąglona</text>
+    <text x="107" y="222" text-anchor="middle" font-size="13">Zatrzask, trzyma dobrze</text>
+    <text x="107" y="262" text-anchor="middle" font-size="14" font-weight="700" fill="#2e7d32">Przycisk: OK</text>
+    <text x="107" y="284" text-anchor="middle" font-size="14" font-weight="700" fill="#ef6c00">Wyłącznik: na styk, ok. 3 A</text>
+  </g>
+
+  <!-- 4. XT30 -->
+  <g transform="translate(710,60)">
+    <rect x="0" y="0" width="230" height="400" rx="10" fill="#fff" stroke="#ccc"/>
+    <text x="115" y="28" text-anchor="middle" font-size="16" font-weight="700">4. XT30</text>
+    <text x="115" y="48" text-anchor="middle" font-size="12" fill="#555">złącze prądowe</text>
+    <path d="M10 112 H60" stroke="#c0392b" stroke-width="6"/>
+    <path d="M10 138 H60" stroke="#111" stroke-width="6"/>
+    <path d="M60 94 H108 V152 H60 Z" fill="#f2c12e" stroke="#b8860b"/>
+    <path d="M60 94 L72 94 L60 106 Z" fill="#fff"/>
+    <circle cx="90" cy="112" r="5" fill="#d4af37" stroke="#8a6d0b"/><circle cx="90" cy="138" r="5" fill="#d4af37" stroke="#8a6d0b"/>
+    <path d="M114 94 H162 V152 H114 Z" fill="#f2c12e" stroke="#b8860b"/>
+    <path d="M162 94 L150 94 L162 106 Z" fill="#fff"/>
+    <rect x="118" y="108" width="14" height="8" fill="#d4af37"/><rect x="118" y="134" width="14" height="8" fill="#d4af37"/>
+    <path d="M162 112 H215" stroke="#c0392b" stroke-width="6"/>
+    <path d="M162 138 H215" stroke="#111" stroke-width="6"/>
+    <text x="115" y="200" text-anchor="middle" font-size="13">Żółta obudowa, ścięty róg</text>
+    <text x="115" y="222" text-anchor="middle" font-size="13">Okrągłe piny, pasuje tylko tak</text>
+    <text x="115" y="262" text-anchor="middle" font-size="14" font-weight="700" fill="#2e7d32">Przycisk: za duże</text>
+    <text x="115" y="284" text-anchor="middle" font-size="14" font-weight="700" fill="#2e7d32">Wyłącznik: najlepsze</text>
+    <text x="115" y="324" text-anchor="middle" font-size="12" fill="#555">do 30 A, kilka złotych</text>
+  </g>
+
+  <text x="480" y="495" text-anchor="middle" font-size="13" fill="#555">Kształty uproszczone. Kupując, patrz na raster i prąd w opisie sprzedawcy.</text>
+</svg>
