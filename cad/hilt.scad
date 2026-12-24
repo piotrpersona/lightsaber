@@ -9,6 +9,7 @@
 
 style = "alu";     // alu (rura aluminiowa 35/31) | luke (ROTJ, tylko wariant z połówkami) | quigon
 part = "preview";   // preview | tube | sled | lower | upper | pommel | emitter | tip
+usb = 1;           // porty w pommelu: 1 = ładowanie (TP4056), 2 = ładowanie + programowanie
 
 id = style == "alu" ? 31 : 30;   // otwór w rękojeści; koszyk 21x20 mm ma przekątną 29 mm, mniej nie wolno
 wall = style == "alu" ? 2 : 2.5;
@@ -26,13 +27,23 @@ blade_id = 21;   // rura ostrza 25/21
 tip_wall = 1.2;  // same obrysy, bez wypełnienia: równe światło
 tip_stem = 10;
 tip_h = 26;      // wysokość kopułki, profil jak pocisk
+tip_round = 2;   // 2 = elipsa, więcej = tępszy czubek
 tip_fit = 0.3;
 
 plug_len = 10;
 cap_t = 6;
 screw_d = 3.4;   // luz pod M3
 pilot_d = 2.6;   // pod gwint M3 w tworzywie
-dring_d = 3.3;   // pod gwint M4 (D-ring)
+
+// płytki: [długość, szerokość, wysokość z gniazdem] - zmierz swoje przed drukiem
+chg_board = [28, 17.4, 5];    // TP4056 z zabezpieczeniem, w sankach pod Nano
+port_board = [14, 15, 5];     // płytka z gniazdem USB-C żeńskim, w pommelu
+chg_floor = -11;              // spód kieszeni TP4056
+usb_slot = [9.4, 3.6];        // otwór w czole pommela
+usb_axis = 3.2;               // od spodu płytki do środka gniazda
+usb_face = 1;                 // grubość czoła przed płytką
+usb_z = 5;                    // odsunięcie portów od osi, gdy są dwa
+stop_d = 1.9;                 // kołek z filamentu 1,75 za płytką
 
 button_d = 12.2;
 switch_w = 12;   // zmierz swój wyłącznik
@@ -48,7 +59,7 @@ front_w = 22;
 front_floor = style == "alu" ? -6 : -3;   // alu: piny przycisku sięgają ok. 5 mm za nakrętkę
 divider = 3;
 notch_w = 8;
-pull_hole = 3;
+pull_hole = 2;
 
 div1_x = nano_len + 1;
 cell_x = div1_x + divider;
@@ -63,6 +74,8 @@ switch_x = sled_x + front_x + 22;
 grub_x = hilt_len - 15;
 emitter_screw_x = chamber_end + 6;
 plug_x = plug_len / 2;
+ports = style == "luke" ? 0 : usb;   // szyjka luke'a jest za wąska na płytkę
+pommel_len = ports > 0 ? usb_face - cap_t + port_board[0] + 4 : plug_len;
 seam_x = style == "luke"
     ? [70, sled_x + nano_len / 2, sled_x + front_x + front_len / 2]
     : [30, 60, sled_x + nano_len / 2, sled_x + front_x + front_len / 2];
@@ -98,6 +111,15 @@ module sled_pockets(d) {
     pocket(front_x, front_len + 0.1, front_w, front_floor);
     notch(div1_x);
     notch(div2_x);
+    if (ports > 0) chg_pocket();
+}
+
+// TP4056 wsuwany od strony pommela; kable z tyłu płytki idą kanałem do przegrody
+module chg_pocket() {
+    module cut(x, len, width, h) { translate([x, -width / 2, chg_floor]) cube([len, width, h]); }
+    cut(-0.1, chg_board[0] + 0.1, chg_board[1], chg_board[2]);
+    cut(chg_board[0] - 1, div1_x - chg_board[0] + 1.1, notch_w, chg_board[2]);
+    cut(div1_x - 0.1, divider + 0.2, notch_w, -chg_floor);
 }
 
 module sled(d, flat, pull) {
@@ -105,7 +127,7 @@ module sled(d, flat, pull) {
         sled_body(d, flat);
         sled_pockets(d);
         if (pull)
-            translate([3, 0, -d / 2 + 3]) rotate([90, 0, 0]) cylinder(d = pull_hole, h = d + 2, center = true, $fn = 32);
+            translate([3, 0, -d / 2 + 2.7]) rotate([90, 0, 0]) cylinder(d = pull_hole, h = d + 2, center = true, $fn = 32);
     }
 }
 
@@ -187,6 +209,11 @@ module button_box() {
         translate([30, -3, 0]) cube([176, 6, od / 2 + 3.5]);
 }
 
+// z portami śruba pommela idzie bokiem, żeby ominąć płytki
+module pommel_screw(d) {
+    translate([plug_x, 0, 0]) rotate([ports > 0 ? 90 : 0, 0, 0]) cylinder(d = d, h = 2 * od, center = true, $fn = 32);
+}
+
 module alu_tube() {
     difference() {
         cylinder_x(od);
@@ -194,7 +221,7 @@ module alu_tube() {
         translate([button_x, 0, 0]) cylinder(d = button_d, h = od, $fn = 60);
         translate([switch_x, 0, 0]) cylinder(d = switch_w, h = od, $fn = 60);
         translate([grub_x, 0, 0]) cylinder(d = 4.2, h = od, $fn = 32);
-        translate([plug_x, 0, -od]) cylinder(d = screw_d, h = 2 * od, $fn = 32);
+        pommel_screw(screw_d);
         translate([emitter_screw_x, 0, -od]) cylinder(d = screw_d, h = 2 * od, $fn = 32);
     }
 }
@@ -219,7 +246,7 @@ module printed_shell() {
         translate([button_x, 0, 0]) cylinder(d = button_d, h = od, $fn = 60);
         translate([switch_x - switch_l / 2, -switch_w / 2, 0]) cube([switch_l, switch_w, od]);
         translate([grub_x, 0, 0]) cylinder(d = grub_d, h = od, $fn = 32);
-        translate([plug_x, 0, -od]) cylinder(d = screw_d, h = 2 * od, $fn = 32);
+        pommel_screw(screw_d);
     }
 }
 
@@ -264,14 +291,29 @@ module pommel_cap() {
     }
 }
 
+// kieszeń na płytkę: wsuwana od tyłu, z przodu gniazdo w otworze, z tyłu kołek
+module usb_port(board, z, pin_side) {
+    x0 = usb_face - cap_t;
+    translate([x0, -board[1] / 2, z - usb_axis]) cube([pommel_len - x0 + 1, board[1], board[2]]);
+    translate([-cap_t - 6, 0, z]) rotate([0, 90, 0])
+        linear_extrude(x0 + cap_t + 6.1) hull()
+            for (y = [-1, 1]) translate([0, y * (usb_slot[0] - usb_slot[1]) / 2]) circle(d = usb_slot[1], $fn = 32);
+    translate([x0 + board[0] + stop_d / 2, 0, z - usb_axis + 1])
+        rotate([pin_side > 0 ? 0 : 180, 0, 0]) cylinder(d = stop_d, h = od, $fn = 24);
+}
+
 module pommel_model() {
     difference() {
         union() {
             pommel_cap();
-            along_x() cylinder(d = id - 0.4, h = plug_len, $fn = 120);
+            along_x() cylinder(d = id - 0.4, h = pommel_len, $fn = 120);
         }
-        translate([-cap_t - 6, 0, 0]) along_x() cylinder(d = dring_d, h = cap_t + plug_len + 8, $fn = 32);
-        translate([plug_x, 0, -od]) cylinder(d = pilot_d, h = 2 * od, $fn = 32);
+        if (ports == 1) usb_port(port_board, 0, -1);
+        if (ports == 2) {
+            usb_port(port_board, -usb_z, -1);    // ładowanie
+            usb_port(port_board, usb_z, 1);      // programowanie
+        }
+        pommel_screw(pilot_d);
     }
 }
 
@@ -287,6 +329,11 @@ module emitter_plug() {
 
 module emitter() { rotate([0, -90, 0]) translate([-chamber_end, 0, 0]) emitter_plug(); }
 
+module dome(r, h) {
+    rotate_extrude($fn = 120) polygon(concat([[0, 0]],
+        [for (a = [0 : 2 : 90]) [r * pow(cos(a), 2 / tip_round), h * pow(sin(a), 2 / tip_round)]]));
+}
+
 module tip() {
     stem_d = blade_id - tip_fit;
     r = blade_od / 2;
@@ -295,17 +342,11 @@ module tip() {
             cylinder(d = stem_d, h = tip_stem, $fn = 120);
             translate([0, 0, tip_stem]) {
                 cylinder(r = r, h = tip_wall, $fn = 120);
-                translate([0, 0, tip_wall]) intersection() {
-                    scale([1, 1, tip_h / r]) sphere(r = r, $fn = 120);
-                    cylinder(r = r, h = tip_h, $fn = 120);
-                }
+                translate([0, 0, tip_wall]) dome(r, tip_h);
             }
         }
         translate([0, 0, -1]) cylinder(d = stem_d - 2 * tip_wall, h = tip_stem + tip_wall + 1, $fn = 120);
-        translate([0, 0, tip_stem + tip_wall]) intersection() {
-            scale([1, 1, (tip_h - tip_wall) / (r - tip_wall)]) sphere(r = r - tip_wall, $fn = 120);
-            cylinder(r = r, h = tip_h, $fn = 120);
-        }
+        translate([0, 0, tip_stem + tip_wall]) dome(r - tip_wall, tip_h - tip_wall);
     }
 }
 

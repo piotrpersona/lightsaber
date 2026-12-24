@@ -58,6 +58,11 @@ module nano_on_board() {
         translate([sx + 6 + i * 2.54, y, -2.4]) color("#222") cube([1.4, 1.4, 2.4], center = false);
 }
 
+module tp4056_on_board() {
+    translate([sx, -8.5, chg_floor]) color("#6a1b9a") cube([chg_board[0], 17, 1.6]);
+    translate([sx - 1, -4.5, chg_floor + 1.6]) color("#b0b0b0") cube([7, 9, 3.2]);
+}
+
 module cell_holder() {
     translate([cx, -10.5, -10]) color("#3b3b3b") cube([cell_len, 21, 20]);
     translate([cx + 5, 0, 0]) rotate([0, 90, 0]) color("#e0a526") cylinder(d = 18, h = 65);
@@ -167,6 +172,7 @@ shell_part() color("#e08a2e") translate([sx, 0, 0]) intersection() {
 }
 
 nano_on_board();
+if (ports > 0) tp4056_on_board();
 cell_holder();
 button();
 rocker();

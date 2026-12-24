@@ -78,7 +78,7 @@ button.copy{position:absolute;top:8px;right:8px;font:inherit;font-size:.8rem;bac
     <strong>Przeczytaj przed lutowaniem</strong>
     <ul>
       <li><b>USB i bateria nigdy razem.</b> Podłączasz kabel USB tylko, gdy wyłącznik główny jest w pozycji OFF. Inaczej 5 V z USB trafi do ogniwa.</li>
-      <li><b>Ogniwo Samsung 25R nie ma zabezpieczenia.</b> Nie zwieraj go. Nie rozładowuj poniżej 3,0 V. Ładuj tylko w zewnętrznej ładowarce. Dobrze jest dokupić bezpiecznik 5 A na przewodzie plus.</li>
+      <li><b>Ogniwo Samsung 25R nie ma zabezpieczenia.</b> Nie zwieraj go. Nie rozładowuj poniżej 3,0 V. Ładuj tylko przez moduł TP4056 z zabezpieczeniem albo w zewnętrznej ładowarce. Dobrze jest dokupić bezpiecznik 5 A na przewodzie plus.</li>
       <li><b>Zasilanie prosto z Li-Ion (3,0 do 4,2 V) działa, ale ma granicę.</b> Poniżej ok. 3,6 V Nano 16 MHz może się zawieszać, a biel robi się żółta. Chcesz to wyeliminować? Dokup przetwornicę step-up 5 V / 3 A.</li>
       <li><b>Limit prądu jest w kodzie.</b> 2×144 diody pobierają do 17 A przy pełnej bieli. Kod ogranicza to do 2,5 A, bo tyle wytrzyma złącze JST SM.</li>
     </ul>
@@ -416,7 +416,7 @@ void loop() {
       <li><label><input type="checkbox"> Cała długość świeci równo, bez żółtego końca. Jeśli koniec żółknie, sprawdź lut +5V i GND na końcu taśmy B przy złączu JST.</label></li>
       <li><label><input type="checkbox"> Złącze JST i przewody po 2 minutach nie są gorące.</label></li>
     </ul>
-    <p><b>Ładowanie:</b> wyjmij ogniwo z koszyka i włóż do zewnętrznej ładowarki. Nie ładuj go w mieczu. Do zmiany kodu: wyłącznik OFF, potem USB.</p>
+    <p><b>Ładowanie:</b> wyłącznik OFF, kabel USB-C do portu ładowania w pommelu (port łączy się kablem z wtykiem w TP4056). Ogniwo podłącz do <span class="mono">B+</span>/<span class="mono">B-</span> modułu TP4056, a wyłącznik i masę układu do <span class="mono">OUT+</span>/<span class="mono">OUT-</span>. Do zmiany kodu: wyłącznik OFF, potem USB.</p>
     <p><b>Wybór prądu:</b> <span class="mono">MAX_MA</span> w kodzie ustawia jasność. Przy 2500 mA ostrze jest wyraźnie jasne, a złącze JST pozostaje w normie. Wyższy limit wymaga złącza XT30 na zasilaniu.</p>
   </div>
 </section>
